@@ -503,7 +503,498 @@
 
 <!-- ===== MAIN SCRIPT (Part 2 — JS) ===== -->
 <script>
-// This will be filled in the next message
+(function(){
+  'use strict';
+
+  // ===== Device capability check =====
+  const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+  const isLowEnd = isMobile && (navigator.hardwareConcurrency || 4) < 4;
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ===== Nav scroll =====
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 50);
+  }, { passive: true });
+
+  // ===== Scroll progress =====
+  const progress = document.getElementById('scrollProgress');
+  function updateProgress(){
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    progress.style.height = (docHeight > 0 ? (scrollTop / docHeight) * 100 : 0) + '%';
+  }
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  updateProgress();
+
+  // ===== Clock =====
+  const clockEl = document.getElementById('clock');
+  function updateClock(){
+    if(!clockEl) return;
+    clockEl.textContent = new Date().toLocaleTimeString('en-GB', {
+      timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit'
+    });
+  }
+  updateClock();
+  setInterval(updateClock, 30000);
+
+  // ===== Year =====
+  const yearEl = document.getElementById('year');
+  if(yearEl) yearEl.textContent = new Date().getFullYear();
+
+  // ===== Split text into words =====
+  document.querySelectorAll('[data-split]').forEach(el => {
+    const walk = (node) => {
+      let child = node.firstChild;
+      while(child){
+        const next = child.nextSibling;
+        if(child.nodeType === 3){
+          const words = child.textContent.split(/(\s+)/);
+          const frag = document.createDocumentFragment();
+          words.forEach(w => {
+            if(w.trim() === ''){
+              frag.appendChild(document.createTextNode(w));
+            } else {
+              const outer = document.createElement('span');
+              outer.className = 'word';
+              const inner = document.createElement('span');
+              inner.textContent = w;
+              outer.appendChild(inner);
+              frag.appendChild(outer);
+            }
+          });
+          node.replaceChild(frag, child);
+        } else if(child.nodeType === 1){
+          walk(child);
+        }
+        child = next;
+      }
+    };
+    walk(el);
+  });
+
+  // ===== Fallback reveal (in case GSAP fails) =====
+  function fallbackReveal(){
+    document.querySelectorAll('.split-text, .card, .project, .contact-card').forEach(el => {
+      el.classList.add('visible');
+    });
+    document.querySelectorAll('.hero-desc, .hero-cta, .hero-meta, .scroll-hint').forEach(el => {
+      el.style.opacity = '1';
+    });
+    const fb = document.querySelector('.hero-name-fallback');
+    if(fb) fb.style.opacity = '1';
+  }
+  if(!window.gsap) fallbackReveal();
+
+  // ===== WebGL shader background (liquid) =====
+  const bgCanvas = document.getElementById('bg-canvas');
+  if(bgCanvas && window.WebGLRenderingContext && !prefersReduced){
+    const gl = bgCanvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: false });
+
+    if(gl){
+      const DPR = Math.min(window.devicePixelRatio || 1, isLowEnd ? 1 : 1.5);
+      function resize(){
+        bgCanvas.width = window.innerWidth * DPR;
+        bgCanvas.height = window.innerHeight * DPR;
+        bgCanvas.style.width = window.innerWidth + 'px';
+        bgCanvas.style.height = window.innerHeight + 'px';
+        gl.viewport(0, 0, bgCanvas.width, bgCanvas.height);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      const vert = `
+        attribute vec2 a_pos;
+        void main(){ gl_Position = vec4(a_pos, 0.0, 1.0); }
+      `;
+
+      const frag = `
+        precision highp float;
+        uniform vec2 u_res;
+        uniform vec2 u_mouse;
+        uniform float u_time;
+
+        // simplex-ish noise
+        vec3 hash3(vec2 p){
+          vec3 q = vec3(dot(p, vec2(127.1,311.7)),
+                        dot(p, vec2(269.5,183.3)),
+                        dot(p, vec2(419.2,371.9)));
+          return fract(sin(q)*43758.5453);
+        }
+        float noise(vec2 p){
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f*f*(3.0-2.0*f);
+          float a = dot(hash3(i).xy, f - vec2(0.0,0.0));
+          float b = dot(hash3(i + vec2(1.0,0.0)).xy, f - vec2(1.0,0.0));
+          float c = dot(hash3(i + vec2(0.0,1.0)).xy, f - vec2(0.0,1.0));
+          float d = dot(hash3(i + vec2(1.0,1.0)).xy, f - vec2(1.0,1.0));
+          return mix(mix(a,b,u.x), mix(c,d,u.x), u.y);
+        }
+
+        float fbm(vec2 p){
+          float v = 0.0;
+          float a = 0.5;
+          for(int i=0;i<5;i++){
+            v += a * noise(p);
+            p *= 2.0;
+            a *= 0.5;
+          }
+          return v;
+        }
+
+        void main(){
+          vec2 uv = gl_FragCoord.xy / u_res.xy;
+          vec2 mouse = u_mouse / u_res.xy;
+          vec2 p = uv;
+          p.x *= u_res.x / u_res.y;
+
+          float t = u_time * 0.08;
+
+          // liquid flow
+          float n1 = fbm(p * 2.0 + vec2(t, -t * 0.7));
+          float n2 = fbm(p * 3.0 + vec2(-t * 0.5, t * 1.2) + n1);
+
+          // mouse influence
+          float md = distance(uv, mouse);
+          float influence = smoothstep(0.4, 0.0, md);
+
+          // colors
+          vec3 c1 = vec3(0.655, 0.545, 0.980); // purple
+          vec3 c2 = vec3(0.376, 0.647, 0.980); // blue
+          vec3 c3 = vec3(0.133, 0.827, 0.933); // cyan
+
+          float m = n2 * 0.7 + influence * 0.6;
+          vec3 col = mix(c1, c2, m);
+          col = mix(col, c3, smoothstep(0.4, 0.9, n1 + influence * 0.3));
+
+          float alpha = (n1 * 0.25 + influence * 0.35) * 0.55;
+          alpha *= smoothstep(1.2, 0.2, length(uv - 0.5) * 1.6);
+
+          gl_FragColor = vec4(col * alpha, alpha);
+        }
+      `;
+
+      function compile(type, src){
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)){
+          console.warn('bg shader error:', gl.getShaderInfoLog(s));
+          return null;
+        }
+        return s;
+      }
+
+      const vs = compile(gl.VERTEX_SHADER, vert);
+      const fs = compile(gl.FRAGMENT_SHADER, frag);
+
+      if(vs && fs){
+        const prog = gl.createProgram();
+        gl.attachShader(prog, vs);
+        gl.attachShader(prog, fs);
+        gl.linkProgram(prog);
+
+        if(gl.getProgramParameter(prog, gl.LINK_STATUS)){
+          gl.useProgram(prog);
+
+          const buf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+            -1,-1, 1,-1, -1,1,
+            -1,1, 1,-1, 1,1
+          ]), gl.STATIC_DRAW);
+
+          const aPos = gl.getAttribLocation(prog, 'a_pos');
+          gl.enableVertexAttribArray(aPos);
+          gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+          const uRes = gl.getUniformLocation(prog, 'u_res');
+          const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+          const uTime = gl.getUniformLocation(prog, 'u_time');
+
+          let mx = window.innerWidth / 2, my = window.innerHeight / 2;
+          let tmx = mx, tmy = my;
+          window.addEventListener('mousemove', (e) => {
+            tmx = e.clientX; tmy = e.clientY;
+          }, { passive: true });
+
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+          const start = performance.now();
+          function render(now){
+            const t = (now - start) / 1000;
+            mx += (tmx - mx) * 0.06;
+            my += (tmy - my) * 0.06;
+
+            gl.clearColor(0,0,0,0);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+            gl.uniform2f(uRes, bgCanvas.width, bgCanvas.height);
+            gl.uniform2f(uMouse, mx * DPR, (window.innerHeight - my) * DPR);
+            gl.uniform1f(uTime, t);
+            gl.drawArrays(gl.TRIANGLES, 0, 6);
+            requestAnimationFrame(render);
+          }
+          requestAnimationFrame(render);
+        }
+      }
+    }
+  }
+
+  // ===== Three.js — 3D name =====
+  const threeCanvas = document.getElementById('three-canvas');
+  const hero3d = document.getElementById('hero3d');
+  const fallbackName = document.querySelector('.hero-name-fallback');
+
+  function showFallback(){
+    if(fallbackName){
+      fallbackName.style.opacity = '1';
+      fallbackName.style.transition = 'opacity 1s';
+    }
+  }
+
+  if(window.THREE && threeCanvas && hero3d && !isLowEnd && !prefersReduced){
+    try {
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, hero3d.clientWidth / hero3d.clientHeight, 0.1, 100);
+      camera.position.z = 8;
+
+      const renderer = new THREE.WebGLRenderer({
+        canvas: threeCanvas,
+        alpha: true,
+        antialias: true
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      // Create 3D name using TextGeometry-ish approach — simple extruded plane with texture
+      // Since TextGeometry needs font, we use a sprite with canvas texture + subtle 3D particles around it
+      const group = new THREE.Group();
+
+      // Build canvas texture with the name
+      const tc = document.createElement('canvas');
+      tc.width = 2048;
+      tc.height = 512;
+      const tctx = tc.getContext('2d');
+      tctx.clearRect(0, 0, tc.width, tc.height);
+      tctx.font = '900 260px Cairo, sans-serif';
+      tctx.textAlign = 'center';
+      tctx.textBaseline = 'middle';
+
+      const grad = tctx.createLinearGradient(0, 0, tc.width, tc.height);
+      grad.addColorStop(0, '#a78bfa');
+      grad.addColorStop(0.5, '#60a5fa');
+      grad.addColorStop(1, '#22d3ee');
+      tctx.fillStyle = grad;
+      tctx.fillText('إسلام سامح', tc.width/2, tc.height/2);
+
+      const texture = new THREE.CanvasTexture(tc);
+      texture.needsUpdate = true;
+
+      const planeGeo = new THREE.PlaneGeometry(10, 2.5);
+      const planeMat = new THREE.MeshBasicMaterial({
+        map: texture,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false
+      });
+      const nameMesh = new THREE.Mesh(planeGeo, planeMat);
+      group.add(nameMesh);
+
+      // Particles around the name
+      const particleCount = isMobile ? 80 : 200;
+      const particleGeo = new THREE.BufferGeometry();
+      const positions = new Float32Array(particleCount * 3);
+      const colors = new Float32Array(particleCount * 3);
+      const c1 = new THREE.Color('#a78bfa');
+      const c2 = new THREE.Color('#22d3ee');
+
+      for(let i = 0; i < particleCount; i++){
+        positions[i*3]   = (Math.random() - 0.5) * 14;
+        positions[i*3+1] = (Math.random() - 0.5) * 6;
+        positions[i*3+2] = (Math.random() - 0.5) * 4;
+        const mix = Math.random();
+        const col = c1.clone().lerp(c2, mix);
+        colors[i*3]   = col.r;
+        colors[i*3+1] = col.g;
+        colors[i*3+2] = col.b;
+      }
+      particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      particleGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+      const particleMat = new THREE.PointsMaterial({
+        size: 0.05,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const particles = new THREE.Points(particleGeo, particleMat);
+      group.add(particles);
+
+      scene.add(group);
+
+      // Subtle rotation with mouse
+      let mouseX = 0, mouseY = 0;
+      let targetX = 0, targetY = 0;
+      window.addEventListener('mousemove', (e) => {
+        targetX = (e.clientX / window.innerWidth - 0.5) * 0.6;
+        targetY = (e.clientY / window.innerHeight - 0.5) * 0.4;
+      }, { passive: true });
+
+      function onResize(){
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        renderer.setSize(w, h);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
+      window.addEventListener('resize', onResize);
+
+      // Fade in with GSAP if available
+      if(window.gsap){
+        gsap.to(planeMat, { opacity: 1, duration: 2, delay: 0.5, ease: 'power2.out' });
+        gsap.to(particleMat, { opacity: 0.9, duration: 2, delay: 1.0, ease: 'power2.out' });
+      } else {
+        planeMat.opacity = 1;
+        particleMat.opacity = 0.9;
+      }
+
+      threeCanvas.style.opacity = '1';
+
+      const clock = new THREE.Clock();
+      function animate(){
+        const t = clock.getElapsedTime();
+        mouseX += (targetX - mouseX) * 0.05;
+        mouseY += (targetY - mouseY) * 0.05;
+
+        group.rotation.y = mouseX;
+        group.rotation.x = mouseY;
+        particles.rotation.y = t * 0.05;
+        particles.rotation.x = Math.sin(t * 0.2) * 0.1;
+
+        renderer.render(scene, camera);
+        requestAnimationFrame(animate);
+      }
+      animate();
+
+    } catch(err){
+      console.warn('Three.js failed, using fallback:', err);
+      showFallback();
+    }
+  } else {
+    showFallback();
+  }
+
+  // ===== GSAP — main animations =====
+  if(window.gsap && window.ScrollTrigger){
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Hero entrance
+    gsap.to('.hero-meta', { opacity: 1, duration: 1, delay: 0.2, ease: 'power2.out' });
+    gsap.to('.hero-desc', { opacity: 1, y: 0, duration: 1, delay: 1.2, ease: 'power2.out' });
+    gsap.to('.hero-cta', { opacity: 1, y: 0, duration: 1, delay: 1.4, ease: 'power2.out' });
+    gsap.to('.scroll-hint', { opacity: 1, duration: 1, delay: 1.8, ease: 'power2.out' });
+
+    // Section titles — split text reveal via ScrollTrigger
+    document.querySelectorAll('.split-text').forEach(el => {
+      ScrollTrigger.create({
+        trigger: el,
+        start: 'top 80%',
+        once: true,
+        onEnter: () => el.classList.add('visible')
+      });
+    });
+
+    // About cards — 3D entrance
+    document.querySelectorAll('.card').forEach((card, i) => {
+      gsap.fromTo(card,
+        { opacity: 0, y: 100, rotateX: -15, transformOrigin: 'bottom center' },
+        {
+          opacity: 1, y: 0, rotateX: 0,
+          duration: 1.2,
+          delay: i * 0.12,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: card,
+            start: 'top 88%',
+            once: true
+          }
+        }
+      );
+    });
+
+    // Project — scale in
+    gsap.fromTo('.project',
+      { opacity: 0, y: 80, scale: 0.95 },
+      {
+        opacity: 1, y: 0, scale: 1,
+        duration: 1.3,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: '.project',
+          start: 'top 85%',
+          once: true
+        }
+      }
+    );
+
+    // Contact cards — stagger scale
+    gsap.fromTo('.contact-card',
+      { opacity: 0, scale: 0.8, y: 40 },
+      {
+        opacity: 1, scale: 1, y: 0,
+        duration: 0.9,
+        stagger: 0.12,
+        ease: 'back.out(1.4)',
+        scrollTrigger: {
+          trigger: '.contact-grid',
+          start: 'top 85%',
+          once: true
+        }
+      }
+    );
+
+    // Parallax on section titles
+    document.querySelectorAll('.section-title').forEach(title => {
+      gsap.to(title, {
+        yPercent: -15,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: title,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 1
+        }
+      });
+    });
+
+    // Footer big name — subtle parallax
+    gsap.to('.footer-big', {
+      yPercent: -20,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: 'footer',
+        start: 'top bottom',
+        end: 'bottom top',
+        scrub: 1.2
+      }
+    });
+
+    // Nav border on scroll
+    ScrollTrigger.create({
+      start: 'top -80',
+      onUpdate: (self) => {
+        nav.classList.toggle('scrolled', self.scroll() > 50);
+      }
+    });
+
+  } else {
+    // GSAP missing — fallback reveal
+    fallbackReveal();
+  }
+
+})();
 </script>
-</body>
-</html>
