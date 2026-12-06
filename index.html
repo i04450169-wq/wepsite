@@ -30,9 +30,7 @@
     overflow-x:hidden;
   }
 
-  /* WebGL + Three.js canvas */
-  #bg-canvas{position:fixed;inset:0;z-index:-3;pointer-events:none}
-  #three-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity 1.5s}
+  #bg-canvas{position:fixed;inset:0;z-index:-3;pointer-events:none;width:100%;height:100%}
 
   .grain{
     position:fixed;inset:0;z-index:9996;pointer-events:none;opacity:.03;
@@ -41,12 +39,11 @@
 
   .scroll-progress{
     position:fixed;top:0;right:0;width:2px;height:0%;
-    background:var(--grad);z-index:9999;transition:height .1s linear;
+    background:var(--grad);z-index:9999;
   }
 
   .container{max-width:1200px;margin:0 auto;padding:0 40px}
 
-  /* ===== Nav ===== */
   nav{
     position:fixed;top:0;left:0;right:0;z-index:100;
     padding:22px 40px;display:flex;justify-content:space-between;align-items:center;
@@ -73,7 +70,6 @@
   .nav-links a:hover{color:var(--text)}
   .nav-links a:hover::after{width:100%}
 
-  /* ===== Hero ===== */
   .hero{
     min-height:100vh;display:flex;flex-direction:column;justify-content:center;
     align-items:center;text-align:center;padding:120px 0 80px;position:relative;
@@ -82,7 +78,6 @@
     display:flex;justify-content:space-between;align-items:center;width:100%;
     font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);
     letter-spacing:2px;margin-bottom:60px;text-transform:uppercase;
-    opacity:0;
   }
   .hero-meta .status{display:flex;align-items:center;gap:8px;color:var(--text)}
   .hero-meta .status .dot{
@@ -91,33 +86,31 @@
   }
   @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
 
-  /* 3D name container — replaced by Three.js mesh, this is fallback */
-  .hero-name-3d{
-    width:100%;max-width:900px;height:260px;
-    position:relative;margin-bottom:40px;
-  }
-  .hero-name-fallback{
-    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-    font-size:clamp(3rem,12vw,9rem);font-weight:900;letter-spacing:-4px;
+  .hero-name{
+    font-size:clamp(3rem,12vw,9rem);font-weight:900;letter-spacing:-4px;line-height:1;
     background:var(--grad);-webkit-background-clip:text;background-clip:text;
-    color:transparent;opacity:0;transition:opacity .5s;
+    color:transparent;margin-bottom:40px;
+    background-size:200% 200%;
+    animation:gradientShift 6s ease infinite;
+  }
+  @keyframes gradientShift{
+    0%,100%{background-position:0% 50%}
+    50%{background-position:100% 50%}
   }
 
   .hero-desc{
     font-size:clamp(1rem,1.8vw,1.15rem);color:#a0a0b0;max-width:520px;
-    line-height:1.9;margin-bottom:44px;opacity:0;
+    line-height:1.9;margin-bottom:44px;
   }
   .hero-desc strong{color:var(--text);font-weight:700}
 
-  .hero-cta{
-    display:flex;gap:14px;flex-wrap:wrap;justify-content:center;opacity:0;
-  }
+  .hero-cta{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
 
   .btn{
     display:inline-flex;align-items:center;gap:10px;padding:15px 34px;
     border-radius:100px;font-family:'Cairo',sans-serif;font-size:14px;font-weight:700;
     text-decoration:none;border:1px solid transparent;
-    transition:all .3s cubic-bezier(.16,1,.3,1);position:relative;overflow:hidden;
+    transition:all .3s cubic-bezier(.16,1,.3,1);
   }
   .btn-primary{
     background:var(--grad);background-size:200% 200%;color:#030306;
@@ -134,7 +127,6 @@
     position:absolute;bottom:36px;left:50%;transform:translateX(-50%);
     font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);
     letter-spacing:3px;display:flex;flex-direction:column;align-items:center;gap:12px;
-    opacity:0;
   }
   .scroll-hint .line{
     width:1px;height:44px;background:linear-gradient(to bottom,var(--purple),transparent);
@@ -147,7 +139,6 @@
     100%{transform:scaleY(0);transform-origin:bottom}
   }
 
-  /* ===== Sections ===== */
   section{padding:140px 0;position:relative}
   .section-label{
     font-family:'Space Mono',monospace;font-size:11px;color:var(--purple);
@@ -163,35 +154,16 @@
     background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;
   }
 
-  .split-text .word{display:inline-block;overflow:hidden;vertical-align:top}
-  .split-text .word span{
-    display:inline-block;transform:translateY(110%);
-    transition:transform .9s cubic-bezier(.16,1,.3,1);
-  }
-  .split-text.visible .word span{transform:translateY(0)}
-  .split-text.visible .word:nth-child(1) span{transition-delay:.0s}
-  .split-text.visible .word:nth-child(2) span{transition-delay:.08s}
-  .split-text.visible .word:nth-child(3) span{transition-delay:.16s}
-  .split-text.visible .word:nth-child(4) span{transition-delay:.24s}
-  .split-text.visible .word:nth-child(5) span{transition-delay:.32s}
-  .split-text.visible .word:nth-child(6) span{transition-delay:.40s}
+  .reveal{opacity:0;transform:translateY(50px);transition:opacity 1s cubic-bezier(.16,1,.3,1),transform 1s cubic-bezier(.16,1,.3,1)}
+  .reveal.visible{opacity:1;transform:translateY(0)}
 
-  /* ===== About cards ===== */
   .cards-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
   .card{
     background:var(--surface);border:1px solid rgba(255,255,255,.07);
     border-radius:24px;padding:32px;position:relative;overflow:hidden;
-    opacity:0;transform:translateY(80px) rotateX(-8deg);transform-origin:bottom center;
-    transition:opacity 1s cubic-bezier(.16,1,.3,1),transform 1s cubic-bezier(.16,1,.3,1),border-color .4s;
-    perspective:1000px;
+    transition:border-color .4s,transform .4s;
   }
-  .card.visible{opacity:1;transform:translateY(0) rotateX(0)}
-  .card:hover{border-color:rgba(167,139,250,.3)}
-  .card.visible:nth-child(1){transition-delay:.0s}
-  .card.visible:nth-child(2){transition-delay:.1s}
-  .card.visible:nth-child(3){transition-delay:.2s}
-  .card.visible:nth-child(4){transition-delay:.3s}
-  .card.visible:nth-child(5){transition-delay:.4s}
+  .card:hover{border-color:rgba(167,139,250,.3);transform:translateY(-4px)}
 
   .c-about{grid-column:span 7}
   .c-location{grid-column:span 5}
@@ -225,21 +197,18 @@
     border-color:var(--purple);color:var(--purple);background:rgba(167,139,250,.08);
   }
 
-  /* ===== Project ===== */
   .project{
     display:grid;grid-template-columns:auto 1fr auto;gap:32px;align-items:center;
     padding:44px;background:linear-gradient(135deg,rgba(167,139,250,.05),rgba(34,211,238,.02));
     border:1px solid rgba(255,255,255,.08);border-radius:28px;position:relative;
-    overflow:hidden;opacity:0;transform:translateY(60px);
-    transition:opacity 1s cubic-bezier(.16,1,.3,1),transform 1s cubic-bezier(.16,1,.3,1),border-color .4s;
+    overflow:hidden;transition:border-color .4s,transform .4s;
   }
-  .project.visible{opacity:1;transform:translateY(0)}
-  .project:hover{border-color:rgba(167,139,250,.25)}
+  .project:hover{border-color:rgba(167,139,250,.25);transform:translateY(-4px)}
   .project::before{
     content:'';position:absolute;top:0;left:0;right:0;height:1px;
     background:var(--grad);transform:scaleX(0);transform-origin:right;transition:transform .7s;
   }
-  .project.visible::before{transform:scaleX(1)}
+  .project:hover::before{transform:scaleX(1)}
 
   .project-icon{
     width:80px;height:80px;border-radius:22px;background:rgba(167,139,250,.1);
@@ -261,19 +230,13 @@
   }
   .project-arrow:hover{background:var(--purple);color:#030306;transform:rotate(-45deg)}
 
-  /* ===== Contact ===== */
   .contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
   .contact-card{
     display:flex;align-items:center;gap:18px;padding:28px;background:var(--surface);
     border:1px solid rgba(255,255,255,.08);border-radius:22px;text-decoration:none;
-    color:var(--text);position:relative;overflow:hidden;opacity:0;transform:scale(.85);
-    transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1),border-color .4s;
+    color:var(--text);position:relative;overflow:hidden;transition:border-color .4s,transform .4s;
   }
-  .contact-card.visible{opacity:1;transform:scale(1)}
-  .contact-card.visible:nth-child(1){transition-delay:.0s}
-  .contact-card.visible:nth-child(2){transition-delay:.12s}
-  .contact-card.visible:nth-child(3){transition-delay:.24s}
-  .contact-card:hover{border-color:rgba(167,139,250,.4)}
+  .contact-card:hover{border-color:rgba(167,139,250,.4);transform:translateY(-4px)}
   .contact-card::after{
     content:'';position:absolute;inset:0;
     background:linear-gradient(135deg,rgba(167,139,250,.08),transparent);
@@ -295,7 +258,6 @@
     direction:ltr;text-align:right;unicode-bidi:embed;
   }
 
-  /* ===== Footer ===== */
   footer{padding:120px 0 48px;border-top:1px solid rgba(255,255,255,.06);position:relative}
   .footer-big{
     font-size:clamp(3rem,13vw,10rem);font-weight:900;letter-spacing:-6px;line-height:.85;
@@ -309,7 +271,6 @@
   }
   .footer-meta .heart{color:var(--pink)}
 
-  /* ===== Responsive ===== */
   @media (max-width:1024px){
     .c-about{grid-column:span 12}
     .c-location,.c-skills{grid-column:span 6}
@@ -332,7 +293,6 @@
     .footer-big{letter-spacing:-3px}
     .footer-meta{flex-direction:column;text-align:center}
     .hero-meta{flex-direction:column;gap:8px;align-items:flex-start}
-    .hero-name-3d{height:180px}
   }
   @media (max-width:480px){
     .nav-links{gap:14px}
@@ -345,7 +305,6 @@
 <body>
 
 <canvas id="bg-canvas"></canvas>
-<canvas id="three-canvas"></canvas>
 <div class="grain"></div>
 <div class="scroll-progress" id="scrollProgress"></div>
 
@@ -365,9 +324,7 @@
       <div>CAIRO — <span id="clock">00:00</span></div>
     </div>
 
-    <div class="hero-name-3d" id="hero3d">
-      <div class="hero-name-fallback">إسلام سامح</div>
-    </div>
+    <h1 class="hero-name">إسلام سامح</h1>
 
     <p class="hero-desc">
       مبرمج أبني أدوات رقمية تحل مشاكل حقيقية — <strong>بوتات تليجرام</strong>، تطبيقات ويب، وأدوات تعليمية. الكود عندي مش هدف، بل وسيلة.
@@ -386,9 +343,9 @@
 </header>
 
 <section id="about">
-  <div class="container">
+  <div class="container reveal">
     <div class="section-label">01 — عنّي</div>
-    <h2 class="section-title split-text" data-split>مبرمج بفكر <span class="grad">هندسي</span></h2>
+    <h2 class="section-title">مبرمج بفكر <span class="grad">هندسي</span></h2>
 
     <div class="cards-grid">
       <div class="card c-about">
@@ -433,9 +390,9 @@
 </section>
 
 <section id="projects">
-  <div class="container">
+  <div class="container reveal">
     <div class="section-label">02 — أعمالي</div>
-    <h2 class="section-title split-text" data-split>مشروع <span class="grad">أفتخر به</span></h2>
+    <h2 class="section-title">مشروع <span class="grad">أفتخر به</span></h2>
 
     <article class="project">
       <div class="project-icon">🤖</div>
@@ -456,9 +413,9 @@
 </section>
 
 <section id="contact">
-  <div class="container">
+  <div class="container reveal">
     <div class="section-label">03 — تواصل</div>
-    <h2 class="section-title split-text" data-split>خلّينا <span class="grad">نتكلم</span></h2>
+    <h2 class="section-title">خلّينا <span class="grad">نتكلم</span></h2>
 
     <div class="contact-grid">
       <a href="mailto:i04450169@gmail.com" class="contact-card">
@@ -496,20 +453,9 @@
   </div>
 </footer>
 
-<!-- ===== LIBRARIES ===== -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-
-<!-- ===== MAIN SCRIPT (Part 2 — JS) ===== -->
 <script>
 (function(){
   'use strict';
-
-  // ===== Device capability check =====
-  const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
-  const isLowEnd = isMobile && (navigator.hardwareConcurrency || 4) < 4;
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ===== Nav scroll =====
   const nav = document.getElementById('nav');
@@ -542,62 +488,28 @@
   const yearEl = document.getElementById('year');
   if(yearEl) yearEl.textContent = new Date().getFullYear();
 
-  // ===== Split text into words =====
-  document.querySelectorAll('[data-split]').forEach(el => {
-    const walk = (node) => {
-      let child = node.firstChild;
-      while(child){
-        const next = child.nextSibling;
-        if(child.nodeType === 3){
-          const words = child.textContent.split(/(\s+)/);
-          const frag = document.createDocumentFragment();
-          words.forEach(w => {
-            if(w.trim() === ''){
-              frag.appendChild(document.createTextNode(w));
-            } else {
-              const outer = document.createElement('span');
-              outer.className = 'word';
-              const inner = document.createElement('span');
-              inner.textContent = w;
-              outer.appendChild(inner);
-              frag.appendChild(outer);
-            }
-          });
-          node.replaceChild(frag, child);
-        } else if(child.nodeType === 1){
-          walk(child);
-        }
-        child = next;
+  // ===== Reveal on scroll =====
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        entry.target.classList.add('visible');
+        revealObserver.unobserve(entry.target);
       }
-    };
-    walk(el);
-  });
-
-  // ===== Fallback reveal (in case GSAP fails) =====
-  function fallbackReveal(){
-    document.querySelectorAll('.split-text, .card, .project, .contact-card').forEach(el => {
-      el.classList.add('visible');
     });
-    document.querySelectorAll('.hero-desc, .hero-cta, .hero-meta, .scroll-hint').forEach(el => {
-      el.style.opacity = '1';
-    });
-    const fb = document.querySelector('.hero-name-fallback');
-    if(fb) fb.style.opacity = '1';
-  }
-  if(!window.gsap) fallbackReveal();
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
 
-  // ===== WebGL shader background (liquid) =====
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  // ===== WebGL liquid background =====
   const bgCanvas = document.getElementById('bg-canvas');
-  if(bgCanvas && window.WebGLRenderingContext && !prefersReduced){
+  if(bgCanvas && window.WebGLRenderingContext){
     const gl = bgCanvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: false });
 
     if(gl){
-      const DPR = Math.min(window.devicePixelRatio || 1, isLowEnd ? 1 : 1.5);
+      const DPR = Math.min(window.devicePixelRatio || 1, 1.5);
       function resize(){
         bgCanvas.width = window.innerWidth * DPR;
         bgCanvas.height = window.innerHeight * DPR;
-        bgCanvas.style.width = window.innerWidth + 'px';
-        bgCanvas.style.height = window.innerHeight + 'px';
         gl.viewport(0, 0, bgCanvas.width, bgCanvas.height);
       }
       resize();
@@ -614,7 +526,6 @@
         uniform vec2 u_mouse;
         uniform float u_time;
 
-        // simplex-ish noise
         vec3 hash3(vec2 p){
           vec3 q = vec3(dot(p, vec2(127.1,311.7)),
                         dot(p, vec2(269.5,183.3)),
@@ -631,7 +542,6 @@
           float d = dot(hash3(i + vec2(1.0,1.0)).xy, f - vec2(1.0,1.0));
           return mix(mix(a,b,u.x), mix(c,d,u.x), u.y);
         }
-
         float fbm(vec2 p){
           float v = 0.0;
           float a = 0.5;
@@ -650,19 +560,15 @@
           p.x *= u_res.x / u_res.y;
 
           float t = u_time * 0.08;
-
-          // liquid flow
           float n1 = fbm(p * 2.0 + vec2(t, -t * 0.7));
           float n2 = fbm(p * 3.0 + vec2(-t * 0.5, t * 1.2) + n1);
 
-          // mouse influence
           float md = distance(uv, mouse);
           float influence = smoothstep(0.4, 0.0, md);
 
-          // colors
-          vec3 c1 = vec3(0.655, 0.545, 0.980); // purple
-          vec3 c2 = vec3(0.376, 0.647, 0.980); // blue
-          vec3 c3 = vec3(0.133, 0.827, 0.933); // cyan
+          vec3 c1 = vec3(0.655, 0.545, 0.980);
+          vec3 c2 = vec3(0.376, 0.647, 0.980);
+          vec3 c3 = vec3(0.133, 0.827, 0.933);
 
           float m = n2 * 0.7 + influence * 0.6;
           vec3 col = mix(c1, c2, m);
@@ -680,7 +586,7 @@
         gl.shaderSource(s, src);
         gl.compileShader(s);
         if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)){
-          console.warn('bg shader error:', gl.getShaderInfoLog(s));
+          console.warn('shader error:', gl.getShaderInfoLog(s));
           return null;
         }
         return s;
@@ -742,296 +648,7 @@
     }
   }
 
-  // ===== Three.js — 3D name (fixed) =====
-  const threeCanvas = document.getElementById('three-canvas');
-  const hero3d = document.getElementById('hero3d');
-  const fallbackName = document.querySelector('.hero-name-fallback');
-
-  function showFallback(){
-    if(fallbackName){
-      fallbackName.style.opacity = '1';
-    }
-  }
-
-  // safety: if Three.js doesn't init in 2.5s, show fallback
-  const fallbackTimer = setTimeout(showFallback, 2500);
-
-  if(window.THREE && threeCanvas && hero3d && !isLowEnd && !prefersReduced){
-    try {
-      // --- size to hero container, not full screen ---
-      const heroRect = hero3d.getBoundingClientRect();
-      const heroW = heroRect.width || window.innerWidth;
-      const heroH = heroRect.height || 260;
-      const heroAspect = heroW / heroH;
-
-      // Canvas positioned absolutely over hero-name-3d
-      threeCanvas.style.position = 'absolute';
-      threeCanvas.style.inset = '0';
-      threeCanvas.style.width = '100%';
-      threeCanvas.style.height = '100%';
-      hero3d.style.position = 'relative';
-      hero3d.style.overflow = 'visible';
-
-      // move canvas INTO hero3d so it's clipped to that box
-      hero3d.appendChild(threeCanvas);
-
-      const renderer = new THREE.WebGLRenderer({
-        canvas: threeCanvas,
-        alpha: true,
-        antialias: true
-      });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.setSize(heroW, heroH);
-
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(45, heroAspect, 0.1, 100);
-      camera.position.z = 8;
-
-      const group = new THREE.Group();
-
-      // --- build text texture ---
-      const tc = document.createElement('canvas');
-      tc.width = 2048;
-      tc.height = 512;
-      const tctx = tc.getContext('2d');
-      tctx.clearRect(0, 0, tc.width, tc.height);
-      tctx.font = '900 240px Cairo, "Segoe UI", sans-serif';
-      tctx.textAlign = 'center';
-      tctx.textBaseline = 'middle';
-      tctx.direction = 'rtl';
-
-      const grad = tctx.createLinearGradient(0, 0, tc.width, tc.height);
-      grad.addColorStop(0, '#a78bfa');
-      grad.addColorStop(0.5, '#60a5fa');
-      grad.addColorStop(1, '#22d3ee');
-      tctx.fillStyle = grad;
-      tctx.fillText('إسلام سامح', tc.width/2, tc.height/2);
-
-      const texture = new THREE.CanvasTexture(tc);
-      texture.needsUpdate = true;
-      texture.minFilter = THREE.LinearFilter;
-
-      // --- plane sized to match container aspect, not squashed ---
-      // text texture is 2048x512 => aspect 4:1
-      const texAspect = 4;
-      let planeW, planeH;
-      if(heroAspect >= texAspect){
-        // container wider than text — fit width
-        planeW = 10;
-        planeH = planeW / texAspect;
-      } else {
-        // container taller/narrower — fit height
-        planeH = 4;
-        planeW = planeH * texAspect;
-      }
-
-      const planeGeo = new THREE.PlaneGeometry(planeW, planeH);
-      const planeMat = new THREE.MeshBasicMaterial({
-        map: texture,
-        transparent: true,
-        opacity: 0,
-        depthWrite: false
-      });
-      const nameMesh = new THREE.Mesh(planeGeo, planeMat);
-      group.add(nameMesh);
-
-      // --- particles ---
-      const particleCount = isMobile ? 60 : 150;
-      const particleGeo = new THREE.BufferGeometry();
-      const positions = new Float32Array(particleCount * 3);
-      const colors = new Float32Array(particleCount * 3);
-      const c1 = new THREE.Color('#a78bfa');
-      const c2 = new THREE.Color('#22d3ee');
-
-      for(let i = 0; i < particleCount; i++){
-        positions[i*3]   = (Math.random() - 0.5) * 12;
-        positions[i*3+1] = (Math.random() - 0.5) * 5;
-        positions[i*3+2] = (Math.random() - 0.5) * 3;
-        const mix = Math.random();
-        const col = c1.clone().lerp(c2, mix);
-        colors[i*3]   = col.r;
-        colors[i*3+1] = col.g;
-        colors[i*3+2] = col.b;
-      }
-      particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-      particleGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-
-      const particleMat = new THREE.PointsMaterial({
-        size: 0.06,
-        vertexColors: true,
-        transparent: true,
-        opacity: 0,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false
-      });
-      const particles = new THREE.Points(particleGeo, particleMat);
-      group.add(particles);
-
-      scene.add(group);
-
-      // mouse rotation
-      let mx = 0, my = 0, tmx = 0, tmy = 0;
-      window.addEventListener('mousemove', (e) => {
-        tmx = (e.clientX / window.innerWidth - 0.5) * 0.5;
-        tmy = (e.clientY / window.innerHeight - 0.5) * 0.3;
-      }, { passive: true });
-
-      // resize handler — stays inside hero3d
-      function onResize(){
-        const r = hero3d.getBoundingClientRect();
-        const w = r.width || window.innerWidth;
-        const h = r.height || 260;
-        renderer.setSize(w, h);
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-      }
-      window.addEventListener('resize', onResize);
-
-      // fade in
-      clearTimeout(fallbackTimer);
-      if(window.gsap){
-        gsap.to(planeMat, { opacity: 1, duration: 1.6, delay: 0.4, ease: 'power2.out' });
-        gsap.to(particleMat, { opacity: 0.9, duration: 1.6, delay: 0.9, ease: 'power2.out' });
-      } else {
-        planeMat.opacity = 1;
-        particleMat.opacity = 0.9;
-      }
-
-      threeCanvas.style.opacity = '1';
-
-      const clock = new THREE.Clock();
-      function animate(){
-        const t = clock.getElapsedTime();
-        mx += (tmx - mx) * 0.05;
-        my += (tmy - my) * 0.05;
-
-        group.rotation.y = mx;
-        group.rotation.x = my;
-        particles.rotation.y = t * 0.04;
-        particles.rotation.x = Math.sin(t * 0.15) * 0.08;
-
-        renderer.render(scene, camera);
-        requestAnimationFrame(animate);
-      }
-      animate();
-
-    } catch(err){
-      console.warn('Three.js failed:', err);
-      clearTimeout(fallbackTimer);
-      showFallback();
-    }
-  } else {
-    clearTimeout(fallbackTimer);
-    showFallback();
-  }
-
-  // ===== GSAP — main animations =====
-  if(window.gsap && window.ScrollTrigger){
-    gsap.registerPlugin(ScrollTrigger);
-
-    // Hero entrance
-    gsap.to('.hero-meta', { opacity: 1, duration: 1, delay: 0.2, ease: 'power2.out' });
-    gsap.to('.hero-desc', { opacity: 1, y: 0, duration: 1, delay: 1.2, ease: 'power2.out' });
-    gsap.to('.hero-cta', { opacity: 1, y: 0, duration: 1, delay: 1.4, ease: 'power2.out' });
-    gsap.to('.scroll-hint', { opacity: 1, duration: 1, delay: 1.8, ease: 'power2.out' });
-
-    // Section titles — split text reveal via ScrollTrigger
-    document.querySelectorAll('.split-text').forEach(el => {
-      ScrollTrigger.create({
-        trigger: el,
-        start: 'top 80%',
-        once: true,
-        onEnter: () => el.classList.add('visible')
-      });
-    });
-
-    // About cards — 3D entrance
-    document.querySelectorAll('.card').forEach((card, i) => {
-      gsap.fromTo(card,
-        { opacity: 0, y: 100, rotateX: -15, transformOrigin: 'bottom center' },
-        {
-          opacity: 1, y: 0, rotateX: 0,
-          duration: 1.2,
-          delay: i * 0.12,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: card,
-            start: 'top 88%',
-            once: true
-          }
-        }
-      );
-    });
-
-    // Project — scale in
-    gsap.fromTo('.project',
-      { opacity: 0, y: 80, scale: 0.95 },
-      {
-        opacity: 1, y: 0, scale: 1,
-        duration: 1.3,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: '.project',
-          start: 'top 85%',
-          once: true
-        }
-      }
-    );
-
-    // Contact cards — stagger scale
-    gsap.fromTo('.contact-card',
-      { opacity: 0, scale: 0.8, y: 40 },
-      {
-        opacity: 1, scale: 1, y: 0,
-        duration: 0.9,
-        stagger: 0.12,
-        ease: 'back.out(1.4)',
-        scrollTrigger: {
-          trigger: '.contact-grid',
-          start: 'top 85%',
-          once: true
-        }
-      }
-    );
-
-    // Parallax on section titles
-    document.querySelectorAll('.section-title').forEach(title => {
-      gsap.to(title, {
-        yPercent: -15,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: title,
-          start: 'top bottom',
-          end: 'bottom top',
-          scrub: 1
-        }
-      });
-    });
-
-    // Footer big name — subtle parallax
-    gsap.to('.footer-big', {
-      yPercent: -20,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: 'footer',
-        start: 'top bottom',
-        end: 'bottom top',
-        scrub: 1.2
-      }
-    });
-
-    // Nav border on scroll
-    ScrollTrigger.create({
-      start: 'top -80',
-      onUpdate: (self) => {
-        nav.classList.toggle('scrolled', self.scroll() > 50);
-      }
-    });
-
-  } else {
-    // GSAP missing — fallback reveal
-    fallbackReveal();
-  }
-
 })();
 </script>
+</body>
+</html>
