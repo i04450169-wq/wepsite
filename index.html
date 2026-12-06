@@ -30,7 +30,9 @@
     overflow-x:hidden;
   }
 
-  #webgl{position:fixed;inset:0;z-index:-3;pointer-events:none}
+  /* WebGL + Three.js canvas */
+  #bg-canvas{position:fixed;inset:0;z-index:-3;pointer-events:none}
+  #three-canvas{position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:0;transition:opacity 1.5s}
 
   .grain{
     position:fixed;inset:0;z-index:9996;pointer-events:none;opacity:.03;
@@ -44,6 +46,7 @@
 
   .container{max-width:1200px;margin:0 auto;padding:0 40px}
 
+  /* ===== Nav ===== */
   nav{
     position:fixed;top:0;left:0;right:0;z-index:100;
     padding:22px 40px;display:flex;justify-content:space-between;align-items:center;
@@ -70,6 +73,7 @@
   .nav-links a:hover{color:var(--text)}
   .nav-links a:hover::after{width:100%}
 
+  /* ===== Hero ===== */
   .hero{
     min-height:100vh;display:flex;flex-direction:column;justify-content:center;
     align-items:center;text-align:center;padding:120px 0 80px;position:relative;
@@ -78,7 +82,7 @@
     display:flex;justify-content:space-between;align-items:center;width:100%;
     font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);
     letter-spacing:2px;margin-bottom:60px;text-transform:uppercase;
-    opacity:0;animation:fadeIn 1s .2s forwards;
+    opacity:0;
   }
   .hero-meta .status{display:flex;align-items:center;gap:8px;color:var(--text)}
   .hero-meta .status .dot{
@@ -86,31 +90,28 @@
     box-shadow:0 0 12px #22c55e;animation:pulse 2s infinite;
   }
   @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
-  @keyframes fadeIn{to{opacity:1}}
 
-  .hero-svg{width:100%;max-width:900px;margin-bottom:40px}
-  .hero-svg text{
-    font-family:'Cairo',sans-serif;font-weight:900;fill:none;
-    stroke:url(#gradStroke);stroke-width:1.5;stroke-dasharray:2000;
-    stroke-dashoffset:2000;animation:drawLine 3s ease-out .5s forwards;
+  /* 3D name container — replaced by Three.js mesh, this is fallback */
+  .hero-name-3d{
+    width:100%;max-width:900px;height:260px;
+    position:relative;margin-bottom:40px;
   }
-  .hero-svg text.grad-fill{
-    fill:url(#gradFill);stroke:none;opacity:0;animation:fillIn 1s 2.8s forwards;
+  .hero-name-fallback{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:clamp(3rem,12vw,9rem);font-weight:900;letter-spacing:-4px;
+    background:var(--grad);-webkit-background-clip:text;background-clip:text;
+    color:transparent;opacity:0;transition:opacity .5s;
   }
-  @keyframes drawLine{to{stroke-dashoffset:0}}
-  @keyframes fillIn{to{opacity:1}}
 
   .hero-desc{
     font-size:clamp(1rem,1.8vw,1.15rem);color:#a0a0b0;max-width:520px;
-    line-height:1.9;margin-bottom:44px;opacity:0;animation:fadeUp 1s 2.4s forwards;
+    line-height:1.9;margin-bottom:44px;opacity:0;
   }
   .hero-desc strong{color:var(--text);font-weight:700}
 
   .hero-cta{
-    display:flex;gap:14px;flex-wrap:wrap;justify-content:center;
-    opacity:0;animation:fadeUp 1s 2.6s forwards;
+    display:flex;gap:14px;flex-wrap:wrap;justify-content:center;opacity:0;
   }
-  @keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
 
   .btn{
     display:inline-flex;align-items:center;gap:10px;padding:15px 34px;
@@ -133,7 +134,7 @@
     position:absolute;bottom:36px;left:50%;transform:translateX(-50%);
     font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);
     letter-spacing:3px;display:flex;flex-direction:column;align-items:center;gap:12px;
-    opacity:0;animation:fadeUp 1s 3s forwards;
+    opacity:0;
   }
   .scroll-hint .line{
     width:1px;height:44px;background:linear-gradient(to bottom,var(--purple),transparent);
@@ -146,6 +147,7 @@
     100%{transform:scaleY(0);transform-origin:bottom}
   }
 
+  /* ===== Sections ===== */
   section{padding:140px 0;position:relative}
   .section-label{
     font-family:'Space Mono',monospace;font-size:11px;color:var(--purple);
@@ -174,6 +176,7 @@
   .split-text.visible .word:nth-child(5) span{transition-delay:.32s}
   .split-text.visible .word:nth-child(6) span{transition-delay:.40s}
 
+  /* ===== About cards ===== */
   .cards-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
   .card{
     background:var(--surface);border:1px solid rgba(255,255,255,.07);
@@ -222,6 +225,7 @@
     border-color:var(--purple);color:var(--purple);background:rgba(167,139,250,.08);
   }
 
+  /* ===== Project ===== */
   .project{
     display:grid;grid-template-columns:auto 1fr auto;gap:32px;align-items:center;
     padding:44px;background:linear-gradient(135deg,rgba(167,139,250,.05),rgba(34,211,238,.02));
@@ -257,6 +261,7 @@
   }
   .project-arrow:hover{background:var(--purple);color:#030306;transform:rotate(-45deg)}
 
+  /* ===== Contact ===== */
   .contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
   .contact-card{
     display:flex;align-items:center;gap:18px;padding:28px;background:var(--surface);
@@ -290,6 +295,7 @@
     direction:ltr;text-align:right;unicode-bidi:embed;
   }
 
+  /* ===== Footer ===== */
   footer{padding:120px 0 48px;border-top:1px solid rgba(255,255,255,.06);position:relative}
   .footer-big{
     font-size:clamp(3rem,13vw,10rem);font-weight:900;letter-spacing:-6px;line-height:.85;
@@ -303,6 +309,7 @@
   }
   .footer-meta .heart{color:var(--pink)}
 
+  /* ===== Responsive ===== */
   @media (max-width:1024px){
     .c-about{grid-column:span 12}
     .c-location,.c-skills{grid-column:span 6}
@@ -325,6 +332,7 @@
     .footer-big{letter-spacing:-3px}
     .footer-meta{flex-direction:column;text-align:center}
     .hero-meta{flex-direction:column;gap:8px;align-items:flex-start}
+    .hero-name-3d{height:180px}
   }
   @media (max-width:480px){
     .nav-links{gap:14px}
@@ -336,7 +344,8 @@
 </head>
 <body>
 
-<canvas id="webgl"></canvas>
+<canvas id="bg-canvas"></canvas>
+<canvas id="three-canvas"></canvas>
 <div class="grain"></div>
 <div class="scroll-progress" id="scrollProgress"></div>
 
@@ -356,22 +365,9 @@
       <div>CAIRO — <span id="clock">00:00</span></div>
     </div>
 
-    <svg class="hero-svg" viewBox="0 0 900 260" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="gradStroke" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#a78bfa"/>
-          <stop offset="50%" stop-color="#60a5fa"/>
-          <stop offset="100%" stop-color="#22d3ee"/>
-        </linearGradient>
-        <linearGradient id="gradFill" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#a78bfa"/>
-          <stop offset="50%" stop-color="#60a5fa"/>
-          <stop offset="100%" stop-color="#22d3ee"/>
-        </linearGradient>
-      </defs>
-      <text x="50%" y="55%" text-anchor="middle" dominant-baseline="middle" font-size="180" font-weight="900">إسلام سامح</text>
-      <text x="50%" y="55%" text-anchor="middle" dominant-baseline="middle" font-size="180" font-weight="900" class="grad-fill">إسلام سامح</text>
-    </svg>
+    <div class="hero-name-3d" id="hero3d">
+      <div class="hero-name-fallback">إسلام سامح</div>
+    </div>
 
     <p class="hero-desc">
       مبرمج أبني أدوات رقمية تحل مشاكل حقيقية — <strong>بوتات تليجرام</strong>، تطبيقات ويب، وأدوات تعليمية. الكود عندي مش هدف، بل وسيلة.
@@ -500,226 +496,14 @@
   </div>
 </footer>
 
+<!-- ===== LIBRARIES ===== -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<!-- ===== MAIN SCRIPT (Part 2 — JS) ===== -->
 <script>
-(function(){
-  'use strict';
-
-  const nav = document.getElementById('nav');
-  window.addEventListener('scroll', () => {
-    nav.classList.toggle('scrolled', window.scrollY > 50);
-  }, { passive: true });
-
-  const progress = document.getElementById('scrollProgress');
-  function updateProgress(){
-    const scrollTop = window.scrollY;
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-    progress.style.height = pct + '%';
-  }
-  window.addEventListener('scroll', updateProgress, { passive: true });
-  updateProgress();
-
-  const clockEl = document.getElementById('clock');
-  function updateClock(){
-    if(!clockEl) return;
-    clockEl.textContent = new Date().toLocaleTimeString('en-GB', {
-      timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit'
-    });
-  }
-  updateClock();
-  setInterval(updateClock, 30000);
-
-  const yearEl = document.getElementById('year');
-  if(yearEl) yearEl.textContent = new Date().getFullYear();
-
-  document.querySelectorAll('[data-split]').forEach(el => {
-    const walk = (node) => {
-      let child = node.firstChild;
-      while(child){
-        const next = child.nextSibling;
-        if(child.nodeType === 3){
-          const words = child.textContent.split(/(\s+)/);
-          const frag = document.createDocumentFragment();
-          words.forEach(w => {
-            if(w.trim() === ''){
-              frag.appendChild(document.createTextNode(w));
-            } else {
-              const outer = document.createElement('span');
-              outer.className = 'word';
-              const inner = document.createElement('span');
-              inner.textContent = w;
-              outer.appendChild(inner);
-              frag.appendChild(outer);
-            }
-          });
-          node.replaceChild(frag, child);
-        } else if(child.nodeType === 1){
-          walk(child);
-        }
-        child = next;
-      }
-    };
-    walk(el);
-  });
-
-  const revealObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if(entry.isIntersecting){
-        entry.target.classList.add('visible');
-        revealObserver.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-
-  document.querySelectorAll('.split-text').forEach(el => revealObserver.observe(el));
-  document.querySelectorAll('.card').forEach(el => revealObserver.observe(el));
-  document.querySelectorAll('.project').forEach(el => revealObserver.observe(el));
-  document.querySelectorAll('.contact-card').forEach(el => revealObserver.observe(el));
-
-  const canvas = document.getElementById('webgl');
-  if(canvas && window.WebGLRenderingContext){
-    const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false });
-
-    if(gl){
-      const DPR = Math.min(window.devicePixelRatio || 1, 2);
-      function resize(){
-        canvas.width = window.innerWidth * DPR;
-        canvas.height = window.innerHeight * DPR;
-        canvas.style.width = window.innerWidth + 'px';
-        canvas.style.height = window.innerHeight + 'px';
-        gl.viewport(0, 0, canvas.width, canvas.height);
-      }
-      resize();
-      window.addEventListener('resize', resize);
-
-      const vertexSrc = `
-        attribute vec2 a_pos;
-        attribute float a_size;
-        uniform vec2 u_mouse;
-        uniform vec2 u_res;
-        uniform float u_time;
-        varying float v_alpha;
-
-        void main(){
-          vec2 pos = a_pos;
-          pos.x += sin(u_time * 0.3 + a_pos.y * 8.0) * 0.004;
-          pos.y += cos(u_time * 0.25 + a_pos.x * 8.0) * 0.004;
-
-          vec2 mouseN = vec2(u_mouse.x / u_res.x, 1.0 - u_mouse.y / u_res.y);
-          vec2 diff = pos - mouseN;
-          diff.x *= u_res.x / u_res.y;
-          float d = length(diff);
-          float influence = smoothstep(0.25, 0.0, d);
-          pos += normalize(diff + 0.0001) * influence * 0.06;
-
-          vec2 clip = pos * 2.0 - 1.0;
-          gl_Position = vec4(clip, 0.0, 1.0);
-
-          float pxSize = a_size * (1.0 + influence * 2.0);
-          gl_PointSize = pxSize * (u_res.y / 600.0) * ${DPR.toFixed(1)};
-          v_alpha = 0.35 + influence * 0.5;
-        }
-      `;
-
-      const fragmentSrc = `
-        precision mediump float;
-        varying float v_alpha;
-        void main(){
-          vec2 c = gl_PointCoord - 0.5;
-          float d = length(c);
-          if(d > 0.5) discard;
-          float a = smoothstep(0.5, 0.1, d) * v_alpha;
-          vec3 col = mix(vec3(0.65, 0.54, 0.98), vec3(0.13, 0.83, 0.93), gl_PointCoord.x);
-          gl_FragColor = vec4(col, a);
-        }
-      `;
-
-      function compile(type, src){
-        const s = gl.createShader(type);
-        gl.shaderSource(s, src);
-        gl.compileShader(s);
-        if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)){
-          console.warn('Shader error:', gl.getShaderInfoLog(s));
-          return null;
-        }
-        return s;
-      }
-
-      const vs = compile(gl.VERTEX_SHADER, vertexSrc);
-      const fs = compile(gl.FRAGMENT_SHADER, fragmentSrc);
-
-      if(vs && fs){
-        const program = gl.createProgram();
-        gl.attachShader(program, vs);
-        gl.attachShader(program, fs);
-        gl.linkProgram(program);
-
-        if(gl.getProgramParameter(program, gl.LINK_STATUS)){
-          gl.useProgram(program);
-
-          const COUNT = 220;
-          const positions = new Float32Array(COUNT * 2);
-          const sizes = new Float32Array(COUNT);
-
-          for(let i = 0; i < COUNT; i++){
-            positions[i*2]   = Math.random();
-            positions[i*2+1] = Math.random();
-            sizes[i] = Math.random() * 2.5 + 0.8;
-          }
-
-          const posBuf = gl.createBuffer();
-          gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
-          gl.bufferData(gl.ARRAY_BUFFER, positions, gl.STATIC_DRAW);
-          const aPos = gl.getAttribLocation(program, 'a_pos');
-          gl.enableVertexAttribArray(aPos);
-          gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-
-          const sizeBuf = gl.createBuffer();
-          gl.bindBuffer(gl.ARRAY_BUFFER, sizeBuf);
-          gl.bufferData(gl.ARRAY_BUFFER, sizes, gl.STATIC_DRAW);
-          const aSize = gl.getAttribLocation(program, 'a_size');
-          gl.enableVertexAttribArray(aSize);
-          gl.vertexAttribPointer(aSize, 1, gl.FLOAT, false, 0, 0);
-
-          const uMouse = gl.getUniformLocation(program, 'u_mouse');
-          const uRes = gl.getUniformLocation(program, 'u_res');
-          const uTime = gl.getUniformLocation(program, 'u_time');
-
-          let mouseX = window.innerWidth / 2;
-          let mouseY = window.innerHeight / 2;
-          let targetMX = mouseX, targetMY = mouseY;
-
-          window.addEventListener('mousemove', (e) => {
-            targetMX = e.clientX;
-            targetMY = e.clientY;
-          }, { passive: true });
-
-          gl.enable(gl.BLEND);
-          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-
-          const start = performance.now();
-          function render(now){
-            const t = (now - start) / 1000;
-            mouseX += (targetMX - mouseX) * 0.08;
-            mouseY += (targetMY - mouseY) * 0.08;
-
-            gl.clearColor(0, 0, 0, 0);
-            gl.clear(gl.COLOR_BUFFER_BIT);
-
-            gl.useProgram(program);
-            gl.uniform2f(uMouse, mouseX * DPR, mouseY * DPR);
-            gl.uniform2f(uRes, canvas.width, canvas.height);
-            gl.uniform1f(uTime, t);
-
-            gl.drawArrays(gl.POINTS, 0, COUNT);
-            requestAnimationFrame(render);
-          }
-          requestAnimationFrame(render);
-        }
-      }
-    }
-  }
-})();
+// This will be filled in the next message
 </script>
 </body>
 </html>
